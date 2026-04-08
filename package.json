@@ -1,0 +1,39 @@
+{
+  "name": "vocalflow",
+  "version": "1.0.0",
+  "description": "Voice-to-text dictation app — hold a hotkey, speak, release to transcribe and paste",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.vocalflow.app",
+    "productName": "VocalFlow",
+    "files": [
+      "main.js",
+      "preload.js",
+      "config.js",
+      "src/**/*",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0",
+    "ws": "^8.16.0",
+    "uiohook-napi": "^1.5.4",
+    "loudness": "^0.4.1"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.0"
+  }
+}

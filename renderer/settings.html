@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocalFlow Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+    <h1>VocalFlow</h1>
+    <p class="subtitle">Voice-to-Text Dictation</p>
+
+    <!-- ============ DEEPGRAM SECTION ============ -->
+    <!-- Mirrors Swift SettingsView Section("ASR API Key") -->
+    <div class="section">
+      <div class="section-header">
+        <h2>Deepgram (ASR)</h2>
+        <button id="fetchDeepgramModelsBtn" class="btn-small" onclick="fetchDeepgramModels()">
+          Fetch Models
+        </button>
+      </div>
+
+      <div class="field">
+        <label>API Key</label>
+        <div class="input-row">
+          <input type="password" id="deepgramApiKey" placeholder="Hardcoded in config.js">
+          <button class="btn-toggle" onclick="toggleVisibility('deepgramApiKey')">Show</button>
+        </div>
+        <button class="btn-save" onclick="saveDeepgramKey()">Save</button>
+        <span id="deepgramSaveStatus" class="save-status"></span>
+        <a class="link" href="#" onclick="window.api.openExternal('https://console.deepgram.com/signup')">
+          Get a free API key →
+        </a>
+      </div>
+
+      <div class="field" id="deepgramModelField" style="display:none;">
+        <label>Model</label>
+        <select id="selectedModel" onchange="onModelChange()"></select>
+      </div>
+
+      <div class="field" id="deepgramLanguageField" style="display:none;">
+        <label>Language</label>
+        <select id="selectedLanguage" onchange="saveSetting('selectedLanguage', this.value)"></select>
+      </div>
+
+      <div id="deepgramModelError" class="error-text"></div>
+
+      <!-- NEW FEATURE: Deepgram Balance -->
+      <div class="field balance-field">
+        <label>Balance</label>
+        <div class="balance-row">
+          <span id="deepgramBalanceText" class="balance-text">Click "Refresh" to check</span>
+          <button class="btn-small" onclick="fetchDeepgramBalance()">Refresh</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ GROQ SECTION ============ -->
+    <!-- Mirrors Swift SettingsView Groq Section -->
+    <div class="section">
+      <div class="section-header">
+        <h2>Groq (LLM)</h2>
+        <button id="fetchGroqModelsBtn" class="btn-small" onclick="fetchGroqModels()">
+          Fetch Models
+        </button>
+      </div>
+
+      <div class="field">
+        <label>API Key</label>
+        <div class="input-row">
+          <input type="password" id="groqApiKey" placeholder="Enter Groq API key">
+          <button class="btn-toggle" onclick="toggleVisibility('groqApiKey')">Show</button>
+        </div>
+        <button class="btn-save" onclick="saveGroqKey()">Save</button>
+        <span id="groqSaveStatus" class="save-status"></span>
+      </div>
+
+      <div class="field" id="groqModelField" style="display:none;">
+        <label>Model</label>
+        <select id="selectedGroqModel" onchange="saveSetting('selectedGroqModel', this.value)"></select>
+      </div>
+
+      <div id="groqModelError" class="error-text"></div>
+
+      <!-- NEW FEATURE: Groq Rate Limits -->
+      <div class="field balance-field">
+        <label>Usage / Rate Limits</label>
+        <div class="balance-row">
+          <span id="groqRateLimitText" class="balance-text">Available after first API call</span>
+          <button class="btn-small" onclick="refreshGroqRateLimits()">Refresh</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CORRECTIONS & FEATURES ============ -->
+    <!-- Mirrors Swift Section("Corrections & Features") -->
+    <div class="section">
+      <h2>Corrections & Features</h2>
+
+      <div class="toggle-row">
+        <label>Spelling Correction</label>
+        <input type="checkbox" id="correctionModeEnabled"
+               onchange="saveSetting('correctionModeEnabled', this.checked)">
+      </div>
+
+      <div class="toggle-row">
+        <label>Grammar Correction</label>
+        <input type="checkbox" id="grammarCorrectionEnabled"
+               onchange="saveSetting('grammarCorrectionEnabled', this.checked)">
+      </div>
+
+      <div class="toggle-row">
+        <label>Code-Mix Input</label>
+        <input type="checkbox" id="codeMixEnabled"
+               onchange="onCodeMixToggle()">
+      </div>
+
+      <div class="field" id="codeMixField" style="display:none;">
+        <label>Code-Mix Language</label>
+        <select id="selectedCodeMix" onchange="saveSetting('selectedCodeMix', this.value)">
+          <option value="">Select...</option>
+          <option value="Hinglish">Hinglish (Hindi + English)</option>
+          <option value="Tanglish">Tanglish (Tamil + English)</option>
+          <option value="Benglish">Benglish (Bengali + English)</option>
+          <option value="Kanglish">Kanglish (Kannada + English)</option>
+          <option value="Tenglish">Tenglish (Telugu + English)</option>
+          <option value="Minglish">Minglish (Marathi + English)</option>
+          <option value="Punglish">Punglish (Punjabi + English)</option>
+          <option value="Spanglish">Spanglish (Spanish + English)</option>
+          <option value="Franglais">Franglais (French + English)</option>
+          <option value="Portuñol">Portuñol (Portuguese + Spanish)</option>
+          <option value="Chinglish">Chinglish (Chinese + English)</option>
+          <option value="Japlish">Japlish (Japanese + English)</option>
+          <option value="Konglish">Konglish (Korean + English)</option>
+          <option value="Arabizi">Arabizi (Arabic + English)</option>
+          <option value="Sheng">Sheng (Swahili + English)</option>
+          <option value="Camfranglais">Camfranglais (French + English + local)</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <label>Convert to Language</label>
+        <input type="checkbox" id="targetLanguageEnabled"
+               onchange="onTargetLanguageToggle()">
+      </div>
+
+      <div class="field" id="targetLanguageField" style="display:none;">
+        <label>Target Language</label>
+        <select id="selectedTargetLanguage" onchange="saveSetting('selectedTargetLanguage', this.value)">
+          <!-- Pure languages -->
+          <option value="English">English</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Spanish">Spanish</option>
+          <option value="French">French</option>
+          <option value="German">German</option>
+          <option value="Portuguese">Portuguese</option>
+          <option value="Japanese">Japanese</option>
+          <option value="Korean">Korean</option>
+          <option value="Arabic">Arabic</option>
+          <option value="Bengali">Bengali</option>
+          <option value="Tamil">Tamil</option>
+          <option value="Telugu">Telugu</option>
+          <option value="Kannada">Kannada</option>
+          <option value="Marathi">Marathi</option>
+          <option value="Punjabi">Punjabi</option>
+          <option value="Russian">Russian</option>
+          <option value="Chinese (Simplified)">Chinese (Simplified)</option>
+          <option value="Italian">Italian</option>
+          <option value="Dutch">Dutch</option>
+          <option value="Swahili">Swahili</option>
+          <!-- Code-mix styles -->
+          <option value="Hinglish">Hinglish</option>
+          <option value="Tanglish">Tanglish</option>
+          <option value="Benglish">Benglish</option>
+          <option value="Kanglish">Kanglish</option>
+          <option value="Tenglish">Tenglish</option>
+          <option value="Minglish">Minglish</option>
+          <option value="Punglish">Punglish</option>
+          <option value="Spanglish">Spanglish</option>
+          <option value="Franglais">Franglais</option>
+          <option value="Portuñol">Portuñol</option>
+          <option value="Chinglish">Chinglish</option>
+          <option value="Japlish">Japlish</option>
+          <option value="Konglish">Konglish</option>
+          <option value="Arabizi">Arabizi</option>
+          <option value="Sheng">Sheng</option>
+          <option value="Camfranglais">Camfranglais</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ============ HOTKEY ============ -->
+    <!-- Mirrors Swift Section("Hotkey") -->
+    <div class="section">
+      <h2>Hotkey</h2>
+      <div class="field">
+        <label>Trigger Key</label>
+        <select id="selectedHotkey" onchange="saveSetting('selectedHotkey', this.value)">
+          <option value="right_alt">Right Alt</option>
+          <option value="left_alt">Left Alt</option>
+          <option value="right_ctrl">Right Ctrl</option>
+          <option value="left_ctrl">Left Ctrl</option>
+          <option value="f13">F13</option>
+        </select>
+      </div>
+      <p class="hint">Hold the selected key to record, release to transcribe.</p>
+    </div>
+
+    <!-- ============ ABOUT ============ -->
+    <!-- Mirrors Swift Section("About") -->
+    <div class="section">
+      <h2>About</h2>
+      <div class="about-row">
+        <span>Version</span>
+        <span>1.0.0</span>
+      </div>
+      <p class="hint">VocalFlow — dictate into any text field using ASR</p>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
